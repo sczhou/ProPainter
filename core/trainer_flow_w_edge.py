@@ -299,7 +299,14 @@ class Trainer:
             gt_edges_bi = [gt_edges_forward, gt_edges_backward]
 
             # complete flow
-            pred_flows_bi, pred_edges_bi = self.netG.module.forward_bidirect_flow(gt_flows_bi, local_masks)
+            netG = (
+                self.netG.module
+                if isinstance(self.netG, (torch.nn.DataParallel, DDP))
+                else self.netG
+            )
+            pred_flows_bi, pred_edges_bi = netG.forward_bidirect_flow(
+                gt_flows_bi, local_masks
+            )
 
             # optimize net_g
             self.optimG.zero_grad()
