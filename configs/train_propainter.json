@@ -27,6 +27,7 @@
     },
     "trainer": {
         "version": "trainer",
+        "fc_model_path": "weights/recurrent_flow_completion.pth",
         "type": "Adam",
         "beta1": 0,
         "beta2": 0.99,

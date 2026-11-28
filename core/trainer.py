@@ -72,7 +72,10 @@ class Trainer:
 
         # set raft
         self.fix_raft = RAFT_bi(device = self.config['device'])
-        self.fix_flow_complete = RecurrentFlowCompleteNet('weights/recurrent_flow_completion.pth')
+        fc_model_path = self.train_args.get(
+            'fc_model_path', 'weights/recurrent_flow_completion.pth'
+        )
+        self.fix_flow_complete = RecurrentFlowCompleteNet(fc_model_path)
         for p in self.fix_flow_complete.parameters():
             p.requires_grad = False
         self.fix_flow_complete.to(self.config['device'])
