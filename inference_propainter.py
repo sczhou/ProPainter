@@ -85,6 +85,12 @@ def read_mask(mpath, length, size, flow_mask_dilates=8, mask_dilates=5):
         mnames = sorted(os.listdir(mpath))
         for mp in mnames:
             masks_img.append(Image.open(os.path.join(mpath, mp)))
+
+    if len(masks_img) not in (1, length):
+        raise ValueError(
+            f'Number of masks ({len(masks_img)}) must be 1 or match '
+            f'video length ({length}).'
+        )
           
     for mask_img in masks_img:
         if size is not None:
