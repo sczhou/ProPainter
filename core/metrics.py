@@ -1,5 +1,5 @@
 import numpy as np
-from skimage import measure
+from skimage.metrics import structural_similarity
 from scipy import linalg
 
 import torch
@@ -45,11 +45,11 @@ def calc_psnr_and_ssim(img1, img2):
     img2 = img2.astype(np.float64)
 
     psnr = calculate_psnr(img1, img2)
-    ssim = measure.compare_ssim(img1,
-                                img2,
-                                data_range=255,
-                                multichannel=True,
-                                win_size=65)
+    ssim = structural_similarity(img1,
+                                 img2,
+                                 data_range=255,
+                                 channel_axis=-1,
+                                 win_size=65)
 
     return psnr, ssim
 
@@ -62,7 +62,13 @@ def calc_psnr_and_ssim(img1, img2):
 def init_i3d_model(i3d_model_path):
     print(f"[Loading I3D model from {i3d_model_path} for FID score ..]")
     i3d_model = InceptionI3d(400, in_channels=3, final_endpoint='Logits')
-    i3d_model.load_state_dict(torch.load(i3d_model_path))
+    try:
+        # the released checkpoint cannot be loaded with weights_only=True,
+        # which is the default since PyTorch 2.6
+        state_dict = torch.load(i3d_model_path, weights_only=False)
+    except TypeError:  # PyTorch < 1.13 has no weights_only argument
+        state_dict = torch.load(i3d_model_path)
+    i3d_model.load_state_dict(state_dict)
     i3d_model.to(torch.device('cuda:0'))
     return i3d_model
 
@@ -129,7 +135,7 @@ def calculate_frechet_distance(mu1, sigma1, mu2, sigma2, eps=1e-6):
     diff = mu1 - mu2
 
     # Product might be almost singular
-    covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+    covmean = linalg.sqrtm(sigma1.dot(sigma2))
     if not np.isfinite(covmean).all():
         msg = ('fid calculation produces singular product; '
                'adding %s to diagonal of cov estimates') % eps

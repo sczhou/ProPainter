@@ -229,4 +229,4 @@ class TestDataset(torch.utils.data.Dataset):
         if self.load_flow:
             return frame_tensors, mask_tensors, flows_f, flows_b, video_name, frames_PIL
         else:
-            return frame_tensors, mask_tensors, 'None', 'None', video_name
+            return frame_tensors, mask_tensors, 'None', 'None', video_name, frames_PIL

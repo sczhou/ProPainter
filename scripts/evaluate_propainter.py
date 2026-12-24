@@ -254,7 +254,7 @@ def main_worker(args):
             f'{avg_frame_psnr:.2f}/{avg_frame_ssim:.4f}/{fid_score:.3f} | Time: {avg_time:.4f}')
         eval_summary.close()
     else:
-        print('Finish evaluation... Time: {avg_time:.4f}')
+        print(f'Finish evaluation... Time: {avg_time:.4f}')
 
 
 if __name__ == '__main__':
