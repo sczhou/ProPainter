@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
+import av
 import cv2
 import argparse
 import imageio
@@ -9,7 +10,6 @@ from PIL import Image
 from tqdm import tqdm
 
 import torch
-import torchvision
 
 from model.modules.flow_comp_raft import RAFT_bi
 from model.recurrent_flow_completion import RecurrentFlowCompleteNet
@@ -49,10 +49,11 @@ def resize_frames(frames, size=None):
 def read_frame_from_videos(frame_root):
     if frame_root.endswith(('mp4', 'mov', 'avi', 'MP4', 'MOV', 'AVI')): # input video path
         video_name = os.path.basename(frame_root)[:-4]
-        vframes, aframes, info = torchvision.io.read_video(filename=frame_root, pts_unit='sec') # RGB
-        frames = list(vframes.numpy())
-        frames = [Image.fromarray(f) for f in frames]
-        fps = info['video_fps']
+        # torchvision.io.read_video was removed in torchvision 0.26
+        with av.open(frame_root) as container:
+            stream = container.streams.video[0]
+            fps = float(stream.average_rate) if stream.average_rate else None
+            frames = [f.to_image() for f in container.decode(stream)] # RGB
     else:
         video_name = os.path.basename(frame_root)
         frames = []
